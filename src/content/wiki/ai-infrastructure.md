@@ -1,9 +1,9 @@
 ---
 title: AI infrastructure
 summary: >-
-  The systems, abstractions, and operational layers that make AI models usable
-  at scale, from compute and caching to routing, governance, agent hosting, and
-  credential management.
+  The hardware, software, and architectural layers that make large language
+  models deployable at scale, from KV cache optimization and inference routing
+  to agent hosting, credential management, and enterprise governance.
 sources:
   - 2026-04/2026-04-24t162154-he-came-he-saw-he-cooked
   - >-
@@ -37,12 +37,12 @@ sources:
   - 2026-07/2026-07-09t161342-ai-2040-plan-a
   - 2026-08/2026-08-01t221438-in-house-llm-serving-at-netflix
   - 2026-08/2026-08-29t224355-how-llms-actually-work
-compiled_at: '2026-07-09T23:17:09.653Z'
+compiled_at: '2026-12-01T08:22:17.053Z'
 compiled_with: claude-sonnet-4-6
 compile_cost:
   usage:
-    input_tokens: 6668
-    output_tokens: 1165
+    input_tokens: 7001
+    output_tokens: 1310
     cache_creation_input_tokens: 0
     cache_read_input_tokens: 0
   model: claude-sonnet-4-6
@@ -53,15 +53,16 @@ compile_cost:
     cache_read_per_million: 0.3
     cache_write_5m_per_million: 3.75
     priced_at: '2026-04-30'
-  cost_usd: 0.037479
-last_source_added: '2026-08-30T05:43:55.936Z'
+  cost_usd: 0.040653
 ---
-AI infrastructure spans the full stack beneath the model itself: the hardware and networking that serve tokens cheaply, the hosting abstractions that let agents run reliably, the routing and caching layers that manage cost and latency, and the governance and credential plumbing that makes all of it safe to operate in production.
+AI infrastructure spans the full stack between a model's weights and a production user: compute allocation, inference optimization, agent hosting, security primitives, and the governance layers that connect them. The range of concerns is wide, and the sources here map distinct layers of that stack.
 
-On the compute and serving side, inference is becoming its own discipline. [Philip Kiely's breakdown of inference engineering](/reading/2026-06/2026-06-21t130559-what-is-inference-engineering) covers quantization, speculative decoding, parallelism, and disaggregation as first-class techniques rather than implementation details. A recurring theme across sources is that prefill is expensive, and caching is the main lever. Everpure argues that treating the KV cache as a persistent shared data asset, injected via RDMA rather than recomputed, can cut prefill costs by up to 20x [see the cost analysis](/reading/2026-05/2026-05-20t073125-how-to-cut-llm-inference-costs-with-kv-caching) and their [granular-prompt caching extension](/reading/2026-05/2026-05-20t073144-maximizing-llm-efficiency-granular-prompt-caching-with-pure). Pure Storage's KVA takes this further by persisting attention states across sessions on NFS and S3, delivering the same 20x throughput improvement over standard Ethernet [without model changes](/reading/2026-05/2026-05-20t073157-20x-faster-inference-with-the-first-kv-cache-for-s3-and-nfs).
+At the inference layer, the most significant cost lever is the KV cache. Rather than recomputing attention states for repeated prompt prefixes, persistent KV caching stores those states on fast storage and reuses them across sessions. Everpure's engineering posts argue this can reduce prefill costs by up to 20x and dramatically improve token throughput [KV caching](/reading/2026-05/2026-05-20t073125-how-to-cut-llm-inference-costs-with-kv-caching); their Pure KVA product extends this further by segmenting prompts into reusable chunks via metadata pointers so only changed tokens are processed [granular-prompt caching](/reading/2026-05/2026-05-20t073144-maximizing-llm-efficiency-granular-prompt-caching-with-pure), including backing on S3 and NFS via RDMA [KVA for S3/NFS](/reading/2026-05/2026-05-20t073157-20x-faster-inference-with-the-first-kv-cache-for-s3-and-nfs). The Pragmatic Engineer's survey of inference engineering catalogs additional techniques: quantization, speculative decoding, parallelism, and disaggregation, all targeting the same goal of faster and cheaper token generation [inference engineering](/reading/2026-06/2026-06-21t130559-what-is-inference-engineering).
 
-Model routing sits adjacent to caching as a cost-control mechanism. DigitalOcean's Inference Router uses a 30B MoE model to match requests to the best-fit model for cost, latency, or quality [at runtime](/reading/2026-06/2026-06-21t192306-how-we-built-digitalocean-inference-router). The companion Arch-Router research proposes a compact 1.5B preference-aligned routing model that can accommodate new models without retraining [via domain-action mapping](/reading/2026-06/2026-06-21t192506-arch-router-aligning-llm-routing-with-human-preferences). Meanwhile the pricing floor for tokens has collapsed, with a 75x gap between cheapest and most expensive frontier models, making provider-agnostic routing a structural necessity [rather than an optimization](/reading/2026-05/2026-05-31t072101-the-ai-model-pricing-war-is-here-and-your-margins-depend-on).
+Above inference sits routing. DigitalOcean's Inference Router uses a 30B mixture-of-experts model to match each request to the best available model for cost, latency, or quality [DigitalOcean router](/reading/2026-06/2026-06-21t192306-how-we-built-digitalocean-inference-router). The Arch-Router paper proposes a lighter 1.5B alternative that maps queries to user-defined domains and action types without retraining when new models are added [Arch-Router](/reading/2026-06/2026-06-21t192506-arch-router-aligning-llm-routing-with-human-preferences). Pricing pressure makes routing strategy increasingly important: a 75x gap between the cheapest and most expensive frontier models means provider-agnostic architecture is now a margin decision, not just an engineering preference [AI pricing war](/reading/2026-05/2026-05-31t072101-the-ai-model-pricing-war-is-here-and-your-margins-depend-on).
 
-Agent hosting introduces a different class of infrastructure problems. Anthropic's Managed Agents architecture separates the agent harness, session log, and sandbox into stable, swappable interfaces so that model upgrades don't break running clients [by design](/reading/2026-04/2026-04-27t114138-scaling-managed-agents-decoupling-the-brain-from-the-hands). Governance sits on top of that: the enterprise AI control plane unifies identity, policy enforcement, tool routing, and observability across every agent and system [in a single layer](/reading/2026-05/2026-05-09t110721-ai-control-plane-architecture-and-vendors), and MCP has emerged as the protocol layer that makes auditable, policy-aware proxying possible at scale [between agents and resources](/reading/2026-06/2026-06-02t212937-no-mcp-is-definitely-not-dead-the-nsa-agrees). Credential management is a related but undersolved problem; Latchkey handles it by encrypting API tokens on-device so agents authenticate against external services without ever seeing raw credentials [locally](/reading/2026-06/2026-06-23t212629-latchkey-credential-layer-for-local-ai-agents).
+At the agent layer, Anthropic's Managed Agents architecture separates the agent harness, session log, and sandbox into stable, swappable interfaces so the runtime can evolve without breaking client integrations [Managed Agents](/reading/2026-04/2026-04-27t114138-scaling-managed-agents-decoupling-the-brain-from-the-hands). Netflix runs the full LLM serving stack in-house using vLLM over TensorRT-LLM, exposing an OpenAI-compatible API and supporting batched constrained decoding at scale [Netflix LLM serving](/reading/2026-08/2026-08-01t221438-in-house-llm-serving-at-netflix). Memory is a subtler infrastructure question: the zerostack agent uses plain Markdown files and regex retrieval rather than vector stores, trading recall sophistication for minimal RAM and no daemon process [zerostack memory](/reading/2026-06/2026-06-11t023157-memory-design-zerostack).
 
-At the opposite end of the complexity axis, some builders are deliberately shedding infrastructure. zerostack's agent memory uses plain Markdown files and regex retrieval, no vector store, no daemon, no embeddings, motivated by RAM constraints and provider neutrality [rather than naivety](/reading/2026-06/2026-06-11t023620-designing-memory-for-zerostack-plain-files-no-vector-store). The Ollama critique makes a parallel point from the local inference side: defaults and packaging choices that obscure llama.cpp dependencies and degrade performance can impose real infrastructure debt [on practitioners](/reading/2026-05/2026-05-05t071447-friends-dont-let-friends-use-ollama). Infrastructure simplicity is its own design goal, not a fallback.
+Governance infrastructure is increasingly its own layer. The "AI control plane" concept describes a policy-aware proxy that unifies identity, tool routing, and observability across all agents an enterprise runs [AI control plane](/reading/2026-05/2026-05-09t110721-ai-control-plane-architecture-and-vendors). MCP fits into this picture as an auditable intermediary between agents and the resources they access, more valuable for enterprise governance than for terminal-using developers [MCP governance](/reading/2026-06/2026-06-02t212937-no-mcp-is-definitely-not-dead-the-nsa-agrees). Credential management is a related gap: Latchkey handles token injection locally, keeping credentials encrypted on-device while letting agents authenticate against external services [Latchkey](/reading/2026-06/2026-06-23t212629-latchkey-credential-layer-for-local-ai-agents).
+
+Underneath all of this, the cloud abstraction layer itself may need to change. David Crawshaw argues that VMs tied to fixed resources and slow remote block devices are the wrong foundation for the workloads AI creates [building a cloud](/reading/2026-07/2026-07-05t170602-building-a-cloud). Whether orbital data centers eventually join the picture is speculative, but a16z has already noted Starship's cost trajectory as relevant to that possibility [SpaceX](/reading/2026-06/2026-06-21t231454-spacex-and-the-sentient-sun).

@@ -1,10 +1,10 @@
 ---
 title: Open source
 summary: >-
-  Open source spans infrastructure, tooling, security risk, and platform trust —
-  the cited sources collectively show it as a foundation for local AI, developer
-  tooling, and code forges, with its benefits shadowed by real supply-chain and
-  stewardship threats.
+  Open source spans from foundational infrastructure and security risks to
+  community governance and licensing tensions, covering the full lifecycle of
+  publicly available code — from release to deprecation to contested
+  stewardship.
 sources:
   - 2026-04/2026-04-24t093356-unsloth
   - >-
@@ -44,12 +44,12 @@ sources:
   - 2026-08/2026-08-10t220951-gvzdvclaudish-to-english
   - >-
     2026-08/2026-08-29t130644-reducing-zods-memory-footprint-by-an-order-of-magnitude
-compiled_at: '2026-07-09T23:26:48.803Z'
+compiled_at: '2026-12-01T08:33:03.071Z'
 compiled_with: claude-sonnet-4-6
 compile_cost:
   usage:
-    input_tokens: 10253
-    output_tokens: 1143
+    input_tokens: 10904
+    output_tokens: 1306
     cache_creation_input_tokens: 0
     cache_read_input_tokens: 0
   model: claude-sonnet-4-6
@@ -60,17 +60,18 @@ compile_cost:
     cache_read_per_million: 0.3
     cache_write_5m_per_million: 3.75
     priced_at: '2026-04-30'
-  cost_usd: 0.047904
-last_source_added: '2026-08-29T20:06:44.872Z'
+  cost_usd: 0.052302
 ---
-Open source is both a distribution model and a social contract: code is public, forkable, and improvable by anyone, but that openness creates exposure and demands ongoing stewardship from maintainers and communities.
+Open source is both a licensing posture and a social contract. Code released under licenses like MIT or Apache 2.0 grants users the right to inspect, modify, and redistribute, but the actual meaning of that grant depends on how maintainers behave over time, what dependencies they pull in, and whether the project's governance holds when commercial pressures arrive.
 
-Several sources here illustrate open source as the substrate for local AI tooling. [Unsloth](/reading/2026-04/2026-04-24t093356-unsloth) is an open-weight fine-tuning library that delivers large performance gains over alternatives like FlashAttention 2. [oobabooga/textgen](/reading/2026-05/2026-05-05t071908-oobaboogatextgen) provides a fully offline, OpenAI-compatible web UI for running local LLMs, and [raiyanyahya/how-to-train-your-gpt](/reading/2026-05/2026-05-06t173338-raiyanyahyahow-to-train-your-gpt) is an annotated open-source textbook that walks developers through building a GPT from scratch. [vectorize-io/hindsight](/reading/2026-05/2026-05-03t173422-vectorize-iohindsight) contributes an open agent-memory system aimed at state-of-the-art benchmark performance, and the [CanItRun](/reading/2026-04/2026-04-29t173553-canitrun-can-my-gpu-run-this-llm) tool makes GPU compatibility with open-weight models legible without any proprietary service.
+The infrastructure tier is well represented here. [Jujutsu](/reading/2026-05/2026-05-31t164554-jj-vcsjj) is a Git-compatible VCS with a novel working-copy model, released openly. [Radar](/reading/2026-05/2026-05-03t105238-radar-or-the-missing-open-source-kubernetes-ui) ships as a single Apache 2.0 binary that consolidates Kubernetes topology, Helm, GitOps, and security audits without requiring a cloud account. [Unsloth](/reading/2026-04/2026-04-24t093356-unsloth) offers fine-tuning tooling for LLMs with custom CUDA kernels, claiming up to 30x faster training and 90% lower memory than FlashAttention 2. [oobabooga/text-generation-webui](/reading/2026-05/2026-05-05t071908-oobaboogatextgen) provides a fully local, offline-capable inference frontend with an OpenAI-compatible API. [vectorize-io/hindsight](/reading/2026-05/2026-05-03t173422-vectorize-iohindsight) is an open-source agent memory system designed to give LLM agents biomimetic memory structures that persist beyond conversation history. Each of these is unambiguously open and self-hostable.
 
-Open source infrastructure tooling appears through [Radar](/reading/2026-05/2026-05-03t105219-radar-open-source-kubernetes-ui), an Apache 2.0 Kubernetes UI distributed as a single binary that replaces several kubectl-adjacent tools for platform teams. [jj-vcs/jj](/reading/2026-05/2026-05-31t164554-jj-vcsjj) is a Git-compatible open-source version control system, and gunnargray-dev/unicode-animations is a zero-dependency npm package under MIT. Smaller focused libraries in JavaScript get attention in [Seven Cool JS Libraries](/reading/2026-05/2026-05-12t165232-seven-cool-javascript-libraries-you-should-know-about), all open source and chosen for their narrow scope.
+Beyond tooling, open source is a substrate for learning. [raiyanyahya/how-to-train-your-gpt](/reading/2026-05/2026-05-06t173338-raiyanyahyahow-to-train-your-gpt) is a 12-chapter annotated walkthrough for building a decoder-only LLM from scratch, released as a public repository. gunnargray-dev/unicode-animations is a zero-dependency npm package offering 18 braille spinner animations, MIT-licensed, with no cloud calls and no bundled dependencies. [Arthur Pastel's optimization of image-rs fast\_blur](/reading/2026-05/2026-05-14t151252-5-faster-fastblur-in-image-rs) demonstrates the open-source contribution loop: a Rust library's public source code made targeted optimization possible, and the result feeds back upstream.
 
-The openness that makes these projects useful also creates real attack surface. [A 2026 supply-chain attack](/reading/2026-04/2026-04-30t231634-supply-chain-attack-using-invisible-code-hits-github-and) seeded 151 malicious npm and GitHub packages with payloads hidden in invisible Unicode variation-selector characters, bypassing both code reviewers and static analysis tools. The attack illustrates a structural tension: open repositories make code inspectable in principle, but the volume and visual rendering of packages make inspection practically unreliable.
+Governance and trust are recurring tensions. [The "Friends Don't Let Friends Use Ollama" post](/reading/2026-05/2026-05-05t071447-friends-dont-let-friends-use-ollama) documents a canonical open-source cautionary arc: a project gains adoption on the strength of an open, local-first promise, then obscures its core dependency (llama.cpp), ships inferior inference performance, and pivots toward a closed-source GUI and VC-backed cloud product. The critique argues the original social contract was broken. The [Stop Using OpenCode post](/reading/2026-07/2026-07-20t215754-stop-using-opencode) raises a different governance failure: an open-source AI coding agent that is insecure by default, connecting a remote LLM to a local shell with minimal configuration gatekeeping.
 
-Stewardship and platform trust are persistent concerns across the sources. [David Bushell's critique of GitHub](/reading/2026-05/2026-05-10t205349-github-is-sinking) argues reliability has declined sharply and recommends alternatives like Codeberg or Forgejo. [Mat Duggan's wishlist for a reimagined forge](/reading/2026-06/2026-06-23t231556-if-i-could-make-my-own-github) identifies structural gaps — stacked PRs, signed Actions, pre-commit remote CI — that no current host fully addresses. The critique of Ollama from [Sleeping Robots](/reading/2026-05/2026-05-05t071447-friends-dont-let-friends-use-ollama) is a case study in the tension between open-source origins and VC-driven product drift: Ollama obscured its llama.cpp dependency, introduced misleading naming, and launched a closed-source GUI.
+Security is an underappreciated open-source liability. The [invisible Unicode supply-chain attack](/reading/2026-04/2026-04-30t231634-supply-chain-attack-using-invisible-code-hits-github-and) describes 151 malicious npm and GitHub packages that encoded payloads in invisible Unicode variation-selector characters, bypassing code review and static analysis entirely while remaining executable at runtime. Open registries and forges are the attack surface, and the openness that enables inspection does not guarantee inspection happens.
 
-On the question of whether open-source tooling can eliminate software defects, [Daniel Stenberg's analysis of curl](/reading/2026-05/2026-05-02t094735-approaching-zero-bugs) is sobering. Even with AI-assisted static analysis layered on top of decades of open maintenance, vulnerability age and bugfix-rate data show no measurable approach toward zero latent bugs. Openness enables scrutiny; it does not guarantee it.
+The forge layer itself is under scrutiny. [David Bushell's piece on GitHub](/reading/2026-05/2026-05-10t205349-github-is-sinking) argues the platform has degraded under Microsoft and recommends migrating to Codeberg, Forgejo, or self-hosted Git. [Mat Duggan's wishlist](/reading/2026-06/2026-06-23t231556-if-i-could-make-my-own-github) goes further, describing the features a reimagined open forge would need: pre-commit remote CI, stacked PRs as first-class objects, signed and offline-usable Actions, and a smaller self-hostable unit than GitHub Enterprise.
+
+Finally, [Daniel Stenberg's analysis of curl](/reading/2026-05/2026-05-02t094735-approaching-zero-bugs) uses vulnerability age and bugfix-rate data to argue that even a well-maintained, decades-old open-source project shows no measurable convergence toward zero latent bugs, despite new AI-assisted static analysis tools. Open source does not automatically produce quality; it provides the conditions under which quality can be pursued, criticized, and improved over time.

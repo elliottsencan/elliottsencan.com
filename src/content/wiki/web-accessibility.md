@@ -1,9 +1,10 @@
 ---
 title: Web accessibility
 summary: >-
-  Web accessibility spans technical decisions across CSS, typography, and HTML
-  structure that determine whether interfaces remain usable for all people,
-  regardless of device, ability, or preference.
+  Web accessibility spans technical decisions in CSS, typography, and HTML
+  structure that determine whether interfaces work for all users — fluid type
+  systems, progressive enhancement, and semantic markup each carry direct
+  accessibility consequences.
 sources:
   - 2026-04/2026-04-24t085352-building-a-ui-without-breakpoints
   - 2026-04/2026-04-24t085927-modern-fluid-typography-using-css-clamp
@@ -24,12 +25,12 @@ sources:
   - >-
     2026-07/2026-07-16t080520-the-descent-what-happened-to-the-frontend-while-you-werent
   - 2026-11/2026-11-26t125554-css-clamp-calculator-fluid-typography-type-scale
-compiled_at: '2026-06-22T07:23:15.859Z'
+compiled_at: '2026-12-01T08:36:34.936Z'
 compiled_with: claude-sonnet-4-6
 compile_cost:
   usage:
-    input_tokens: 4351
-    output_tokens: 549
+    input_tokens: 5047
+    output_tokens: 710
     cache_creation_input_tokens: 0
     cache_read_input_tokens: 0
   model: claude-sonnet-4-6
@@ -40,13 +41,14 @@ compile_cost:
     cache_read_per_million: 0.3
     cache_write_5m_per_million: 3.75
     priced_at: '2026-04-30'
-  cost_usd: 0.021288
-last_source_added: '2026-11-26T20:55:54.907Z'
+  cost_usd: 0.025791
 ---
-Accessibility in web interfaces is not a single feature to bolt on but a consequence of many smaller technical decisions. Two areas where it surfaces repeatedly in CSS and typography work are unit choices and the handling of user preferences.
+Accessibility surfaces at every layer of frontend implementation, not just in ARIA attributes or screen reader support. The choices made in fluid typography, layout strategy, and HTML architecture all carry consequences for users who rely on browser settings, assistive technology, or low-bandwidth connections.
 
-Fluid typography is a useful example. Using `clamp()` to scale font sizes across viewport widths produces smoother layouts, but the choice of unit matters for accessibility. [Adrian Bece's breakdown of CSS clamp](/reading/2026-04/2026-04-24t085927-modern-fluid-typography-using-css-clamp) explains that viewport units in the preferred value of `clamp()` do not respond to the browser's base font size setting. Users who increase their default font size in browser preferences to improve readability will see no effect if sizes are expressed purely in `vw`. Using `rem`-based calculations, or mixing `rem` into the fluid formula, preserves that user control. This is not a minor edge case; it is the mechanism by which fluid typography either respects or silently overrides a user's explicit accessibility configuration.
+Fluid typography is a prominent case. Using `clamp()` for font sizes enables smooth scaling between viewport extremes, but [Adrian Bece's deep-dive on CSS clamp](/reading/2026-04/2026-04-24t085927-modern-fluid-typography-using-css-clamp) flags that `px`-based clamp arguments break browser zoom for users who rely on it, because pixel values don't respond to the user's default font size setting. Using `rem` units for the minimum and maximum values preserves WCAG 1.4.4 compliance. The [CSS Clamp Calculator by Maniruzzaman Jubayer](/reading/2026-11/2026-11-26t125554-css-clamp-calculator-fluid-typography-type-scale) surfaces this directly, including live WCAG 1.4.4 zoom checks alongside its generated output.
 
-At a layout level, [Amit Sheen's argument for breakpoint-free UIs](/reading/2026-04/2026-04-24t085352-building-a-ui-without-breakpoints) reframes media queries as the appropriate tool for device capabilities and user preferences, such as `prefers-reduced-motion` or `prefers-contrast`, rather than for viewport widths. Reserving media queries for capability and preference queries makes accessibility accommodations more intentional and less likely to be accidentally overridden by layout breakpoints.
+Progressive enhancement is another through-line. [Sunkanmi Fafowora's article on checkmarks in UI](/reading/2026-06/2026-06-10t220929-navigating-the-age-old-problem-of-checkmarks-in-ui-with) contrasts brittle JavaScript-heavy dropdown implementations with the CSS `::checkmark` pseudo-element, which allows styling to layer on top of a functional HTML baseline. The same logic appears in [Jim Nielsen's argument for plain linked HTML pages](/reading/2026-05/2026-05-05t091632-building-websites-with-llms): separating content into discrete HTML documents rather than JS-driven in-page transitions reduces the surface area where accessibility can break.
 
-Progressive enhancement connects these concerns. [Sunkanmi Fafowora's comparison of custom dropdown checkmarks](/reading/2026-06/2026-06-10t220929-navigating-the-age-old-problem-of-checkmarks-in-ui-with) shows how JavaScript-heavy custom components often degrade badly when scripting is unavailable or slow, while the newer CSS `::checkmark` pseudo-element keeps interactive semantics in the platform layer. The tradeoff is browser support gaps, which makes the case for progressive enhancement as a strategy: deliver accessible baseline behavior first and enhance where supported.
+[Dan Q's post on converting an Android app back to a webpage](/reading/2026-07/2026-07-14t210058-your-app-could-have-been-a-webpage-so-i-fixed-it-for-you) makes a structural point that connects to accessibility: wrapping plain HTML content in a native app wrapper imposes unnecessary friction on users and excludes those who lack compatible devices. The web's accessibility primitives exist at the HTML level; app culture often buries them.
+
+Layout decisions also matter. [Amit Sheen's case for intrinsic layouts without breakpoints](/reading/2026-04/2026-04-24t085352-building-a-ui-without-breakpoints) reserves media queries for device capabilities and user preferences — including prefers-reduced-motion and other accessibility-related preference queries — rather than using them purely for viewport width. That framing treats user preference signals as first-class design inputs rather than edge cases.
