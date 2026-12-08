@@ -1,9 +1,10 @@
 ---
 title: Developer tools
 summary: >-
-  Discrete software tools that extend what practitioners can build, debug,
-  deploy, or understand, spanning LLM fine-tuning, CI orchestration,
-  documentation, security scanning, Kubernetes management, and more.
+  A broad category of software and platforms that make building, running,
+  debugging, or distributing other software more tractable, spanning local LLM
+  utilities, CI infrastructure, documentation platforms, UI frameworks, and
+  security tooling.
 sources:
   - 2026-04/2026-04-24t093356-unsloth
   - 2026-04/2026-04-29t173553-canitrun-can-my-gpu-run-this-llm
@@ -26,12 +27,12 @@ sources:
     2026-07/2026-07-14t210058-your-app-could-have-been-a-webpage-so-i-fixed-it-for-you
   - 2026-08/2026-08-10t220951-gvzdvclaudish-to-english
   - 2026-11/2026-11-26t125554-css-clamp-calculator-fluid-typography-type-scale
-compiled_at: '2026-07-09T23:21:01.735Z'
+compiled_at: '2026-12-08T06:05:47.469Z'
 compiled_with: claude-sonnet-4-6
 compile_cost:
   usage:
-    input_tokens: 4567
-    output_tokens: 1061
+    input_tokens: 5065
+    output_tokens: 1049
     cache_creation_input_tokens: 0
     cache_read_input_tokens: 0
   model: claude-sonnet-4-6
@@ -42,15 +43,18 @@ compile_cost:
     cache_read_per_million: 0.3
     cache_write_5m_per_million: 3.75
     priced_at: '2026-04-30'
-  cost_usd: 0.029616
-last_source_added: '2026-11-26T20:55:54.907Z'
+  cost_usd: 0.03093
 ---
-The category is broad almost to the point of uselessness, but a few coherent threads run through the sources here. The first is local-first or self-hosted tooling that reduces dependence on cloud vendors. [Unsloth](/reading/2026-04/2026-04-24t093356-unsloth) delivers up to 30x faster LLM fine-tuning with 90% less memory by writing custom kernels, letting practitioners run training on consumer hardware. [CanItRun](/reading/2026-04/2026-04-29t173553-canitrun-can-my-gpu-run-this-llm) takes the prerequisite step further, calculating before you even start whether a given GPU's VRAM can handle a specific model and at what quantization level. [openagentd](/reading/2026-05/2026-05-03t173528-lthoanggopenagentd) and [Helply](/reading/2026-05/2026-05-14t222554-piyush-mishra-00helply) both run locally on the desktop, the former as a cockpit for multi-agent teams and the latter as a meeting assistant with local LLM backend support.
+Developer tools are defined less by a shared architecture than by a shared purpose: reducing the friction between an engineer's intent and a working system. The sources here span a wide enough range to illustrate how that purpose manifests at every layer of the stack.
 
-A second thread is infrastructure tooling that hides operational complexity. [Temporal](/reading/2026-04/2026-04-30t231511-temporal) persists workflow state at every step so distributed applications recover from failures without custom reconciliation logic. [Depot CI](/reading/2026-05/2026-05-19t110000-building-ci-with-lambda-durable-functions) applies a similar idea to continuous integration, using AWS Lambda durable functions to run a stateful, checkpointed scheduler without a long-lived process. [Radar](/reading/2026-05/2026-05-03t105219-radar-open-source-kubernetes-ui) consolidates Kubernetes topology, Helm, GitOps, live traffic, and security checks into a single open-source binary.
+At the local execution layer, tools like [Unsloth](/reading/2026-04/2026-04-24t093356-unsloth) and [CanItRun](/reading/2026-04/2026-04-29t173553-canitrun-can-my-gpu-run-this-llm) address the practical cost of running large models on consumer hardware. Unsloth ships custom CUDA kernels that cut memory usage by up to 90% relative to FlashAttention 2 and speed up training by as much as 30x. CanItRun takes a narrower slice: it calculates whether a specific GPU can load a given open-weight model at a given quantization level and estimates tokens per second, turning a guesswork exercise into a quick lookup.
 
-Documentation and developer experience tools form a third cluster. [Mintlify](/reading/2026-04/2026-04-30t231435-mintlify) targets both human readers and LLMs, supporting llms.txt and MCP alongside standard docs. [Angular Signal Forms](/reading/2026-04/2026-04-30t231412-form-model-design-angular-signal-forms) represents framework-level tooling that shapes how developers model data. [Crafting Interpreters](/reading/2026-04/2026-04-30t231027-munificentcraftinginterpreters) sits at the educational end: a complete book and two interpreter implementations whose build system weaves code and prose into one artifact.
+Workflow durability is another recurring theme. [Temporal](/reading/2026-04/2026-04-30t231511-temporal) persists workflow state at every step so distributed applications recover from failures without manual reconciliation. [Depot CI](/reading/2026-05/2026-05-19t110000-building-ci-with-lambda-durable-functions) pursues the same goal differently, using AWS Lambda durable functions and a two-layer Run/Workflow Lambda hierarchy to run a stateful CI scheduler without keeping a long-lived process alive.
 
-Security is a recurring concern across the ecosystem. The [Ars Technica report on Unicode supply-chain attacks](/reading/2026-04/2026-04-30t231634-supply-chain-attack-using-invisible-code-hits-github-and) shows that 151 malicious npm and GitHub packages hid payloads in invisible variation-selector characters, bypassing both code review and static analysis. [Anthropic's defending-code reference harness](/reading/2026-06/2026-06-04t163601-anthropicsdefending-code-reference-harness) responds to that class of threat with an agentic pipeline for autonomous vulnerability discovery and patching, using gVisor sandboxing. The [MCPB packaging guide](/reading/2026-05/2026-05-27t181732-build-a-desktop-extension-with-mcpb) shows MCP becoming a distribution primitive, bundling local servers into single-click installers for Claude Desktop.
+Documentation and knowledge surfaces have their own dedicated tooling. [Mintlify](/reading/2026-04/2026-04-30t231435-mintlify) positions itself as an AI-native documentation platform that serves content to both human readers and LLMs via llms.txt and MCP endpoints. [Crafting Interpreters](/reading/2026-04/2026-04-30t231027-munificentcraftinginterpreters) is a different kind of documentation artifact: a build system that weaves prose and executable code into a single published site, keeping two complete interpreter implementations in sync with their explanations.
 
-[Poolday](/reading/2026-04/2026-04-30t231206-poolday) and [Optimal Workshop](/reading/2026-04/2026-04-30t231745-optimal-vs-usertesting) sit at opposite ends of the spectrum: one automates video production through 100+ generative models, the other offers UX research infrastructure spanning card sorting to AI synthesis. Both reflect the broader pattern of tools that absorb previously manual workflows into automated or AI-assisted pipelines.
+UI and observability tooling fills out the operational end. [Radar](/reading/2026-05/2026-05-03t105219-radar-open-source-kubernetes-ui) is an open-source Kubernetes UI that consolidates topology, Helm, GitOps, live traffic, and security checks into a single binary. [openagentd](/reading/2026-05/2026-05-03t173528-lthoanggopenagentd) provides a desktop cockpit for teams of local AI agents with built-in observability. Angular's [Signal Forms](/reading/2026-04/2026-04-30t231412-form-model-design-angular-signal-forms) documentation is itself a tool artifact, defining best practices for type-specific form models that separate form state from domain state.
+
+Security is not incidental to tooling. The [invisible Unicode supply-chain attack](/reading/2026-04/2026-04-30t231634-supply-chain-attack-using-invisible-code-hits-github-and) demonstrated that 151 malicious npm and GitHub packages evaded both human review and static analysis by encoding payloads in variation-selector characters. Anthropic's [defending-code reference harness](/reading/2026-06/2026-06-04t163601-anthropicsdefending-code-reference-harness) responds to exactly this kind of threat with an agentic pipeline for autonomous vulnerability discovery and remediation, including gVisor sandboxing. The [MCPB packaging guide](/reading/2026-05/2026-05-27t181732-build-a-desktop-extension-with-mcpb) shows how distribution mechanics themselves become a tooling concern when local MCP servers need to reach end users as single-click bundles.
+
+Across these sources, good developer tooling tends to share one property: it eliminates an entire class of bookkeeping so the engineer can focus on the problem itself, whether that is VRAM budgeting, workflow recovery, or keeping documentation synchronized with code.
