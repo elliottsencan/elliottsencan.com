@@ -1,9 +1,9 @@
 ---
 title: Continuous integration
 summary: >-
-  CI pipelines face compounding pressures from scale, flaky tests, merge queue
-  correctness, supply chain attacks, and AI-generated code — each demanding
-  stricter architecture at the point where code enters the main branch.
+  The practice of merging, validating, and gating code changes automatically —
+  covering test design, flakiness management, merge queue safety, infrastructure
+  choices, and AI-assisted triage at scale.
 sources:
   - 2026-04/2026-04-30t195531-what-ci-actually-looks-like-at-a-100-person-team
   - 2026-04/2026-04-30t231319-markdownlm
@@ -23,12 +23,12 @@ sources:
     2026-07/2026-07-13t233457-playwright-on-github-actions-the-setup-that-actually-runs
   - >-
     2026-07/2026-07-15t030225-ban-commitstransactions-using-ast-analysis-and-linters
-compiled_at: '2026-07-09T23:19:17.482Z'
+compiled_at: '2026-12-08T06:03:46.942Z'
 compiled_with: claude-sonnet-4-6
 compile_cost:
   usage:
-    input_tokens: 3897
-    output_tokens: 1039
+    input_tokens: 4223
+    output_tokens: 1085
     cache_creation_input_tokens: 0
     cache_read_input_tokens: 0
   model: claude-sonnet-4-6
@@ -39,19 +39,20 @@ compile_cost:
     cache_read_per_million: 0.3
     cache_write_5m_per_million: 3.75
     priced_at: '2026-04-30'
-  cost_usd: 0.027276
-last_source_added: '2026-07-15T10:02:25.491Z'
+  cost_usd: 0.028944
 ---
-Continuous integration is the practice of merging code changes frequently and verifying each merge automatically. The shape of that verification layer has grown considerably more complex as teams scale, as AI agents write more of the code, and as the infrastructure itself becomes an attack surface.
+Continuous integration spans more than a build trigger. The sources here show it operating across several distinct layers: how test suites are designed, how failures are categorized, how merge queues handle concurrent changes safely, how the underlying orchestration infrastructure is built, and how AI tooling is beginning to shoulder triage work.
 
-At PostHog's scale, 575K weekly CI jobs and 33 million test executions, the volume of failures exceeds what humans can triage manually. Mendral's AI agent addresses this by ingesting log data, tracing flaky tests to root causes, and opening fix PRs automatically [What CI Actually Looks Like at a 100-Person Team](/reading/2026-04/2026-04-30t195531-what-ci-actually-looks-like-at-a-100-person-team). Flakiness at this scale is not an edge case; it is a primary cost center.
+Test design is foundational. [Currents on UI refactors](/reading/2026-05/2026-05-05t135218-designing-playwright-tests-that-survive-ui-refactors) argues that suites break during refactors not primarily because of selector choice but because tests couple to implementation details like CSS classes and DOM structure rather than semantic roles and accessible names. The same team offers a decision framework for [splitting tests between staging and production](/reading/2026-05/2026-05-15t120337-playwright-testing-in-staging-vs-production), since not all flows belong in the same environment. [Jakob Norlin](/reading/2026-07/2026-07-13t233457-playwright-on-github-actions-the-setup-that-actually-runs) adds a practical layer: caching browser binaries and scoping browser targets by CI event can cut run times from over three minutes to under five on a single runner.
 
-Test stability is a design problem as much as a tooling one. Playwright suites break during UI refactors when tests couple to CSS classes, DOM structure, or element position rather than semantic roles and accessible names [Designing Playwright Tests That Survive UI Refactors](/reading/2026-05/2026-05-05t135218-designing-playwright-tests-that-survive-ui-refactors). Where you run those tests also matters: staging catches regressions cheaply but cannot reproduce production-only conditions, so some flows warrant splitting between environments [Playwright Testing in Staging vs Production](/reading/2026-05/2026-05-15t120337-playwright-testing-in-staging-vs-production).
+Flakiness and failure classification remain persistent CI costs. [TestDino](/reading/2026-04/2026-04-30t231348-testdino) addresses this with an analytics layer that auto-categorizes Playwright failures as bugs, flaky tests, or UI changes. At much larger scale, [Mendral's AI agent at PostHog](/reading/2026-04/2026-04-30t195531-what-ci-actually-looks-like-at-a-100-person-team) ingests billions of log lines across 575K weekly jobs to trace flaky tests to root causes and open fix PRs automatically.
 
-The merge queue layer introduces its own failure modes. A GitHub bug built temporary branches off the wrong base commit and silently deleted thousands of lines from main; Trunk's architectural choice to avoid pushing temp branches to the main ref sidestepped the incident entirely [What Happens If a Merge Queue Builds on the Wrong Commit](/reading/2026-05/2026-05-03t150555-what-happens-if-a-merge-queue-builds-on-the-wrong-commit). Correctness at the gate matters more than throughput.
+Merge queue correctness is a less-discussed failure mode. [Trunk's post mortem](/reading/2026-05/2026-05-03t150555-what-happens-if-a-merge-queue-builds-on-the-wrong-commit) describes a GitHub bug that silently deleted thousands of lines from main branches by building temp branches off the wrong base commit. Their architectural decision to never push temp branches to main avoided the incident.
 
-Below the workflow layer, the orchestration infrastructure itself is an engineering problem. Depot CI's scheduler uses AWS Lambda durable functions with a two-layer Run/Workflow hierarchy and callback-driven coordination, keeping the system stateful and checkpointed without a long-lived process [Building CI with Lambda durable functions](/reading/2026-05/2026-05-19t110000-building-ci-with-lambda-durable-functions).
+On infrastructure, [Depot's orchestrator](/reading/2026-05/2026-05-19t110000-building-ci-with-lambda-durable-functions) uses AWS Lambda durable functions in a two-layer hierarchy to run stateful, checkpointed CI scheduling without a long-lived process, an approach that trades traditional server cost for callback-driven coordination.
 
-Security enters CI from multiple directions. The TeamPCP supply chain attack poisoned four SAP-ecosystem npm packages with a credential-stealing payload that targeted cloud secrets and used VS Code configs as persistence vectors [SAP-Related npm Packages Compromised in Credential-Stealing Supply Chain Attack](/reading/2026-05/2026-05-01t102345-sap-related-npm-packages-compromised-in-credential-stealing). MarkdownLM addresses the policy enforcement side differently, centralizing engineering standards into a knowledge base and blocking non-compliant code at the Git layer before it merges [MarkdownLM](/reading/2026-04/2026-04-30t231319-markdownlm).
+Policy enforcement at the merge boundary is another thread. [MarkdownLM's Lun tool](/reading/2026-04/2026-04-30t231319-markdownlm) blocks non-compliant code at the Git layer by querying a living knowledge base of architectural and security rules. [Vet](/reading/2026-06/2026-06-23t212845-vet-catch-your-coding-agents-mistakes) takes a complementary angle, reviewing AI agent diffs against conversation history to catch silently skipped tests or swapped-in fake data before they merge. [AST-based linting and LLM-assisted checks](/reading/2026-07/2026-07-15t030225-ban-commitstransactions-using-ast-analysis-and-linters) can enforce DB-layer ownership rules the same way.
 
-AI-generated code adds a review problem that standard diffs do not surface. Vet reads an agent's conversation history alongside the diff to catch mistakes like silently skipped tests or swapped-in fake data [Vet: Catch your coding agent's mistakes](/reading/2026-06/2026-06-23t212845-vet-catch-your-coding-agents-mistakes). The platform hosting all of this also comes under scrutiny: GitHub's reliability decline has prompted calls to migrate to alternatives like Codeberg or self-hosted forges [GitHub is Sinking](/reading/2026-05/2026-05-10t205349-github-is-sinking), and one developer wishlist explicitly asks for pre-commit remote CI and signed, offline-usable Actions as first-class forge features [If I Could Make My Own GitHub](/reading/2026-06/2026-06-23t231556-if-i-could-make-my-own-github).
+Security is a CI concern too. [Compromised SAP-ecosystem npm packages](/reading/2026-05/2026-05-01t102345-sap-related-npm-packages-compromised-in-credential-stealing) show that supply chain attacks can abuse CI-adjacent tooling like VS Code configs as persistence vectors, making dependency validation part of the pipeline's threat surface.
+
+The platform layer itself is under scrutiny. [David Bushell](/reading/2026-05/2026-05-10t205349-github-is-sinking) documents GitHub's reliability decline and argues for migration to alternatives. [Mat Duggan's forge wishlist](/reading/2026-06/2026-06-23t231556-if-i-could-make-my-own-github) independently calls for pre-commit remote CI and signed, offline-usable Actions as table-stakes features that current platforms handle poorly.
