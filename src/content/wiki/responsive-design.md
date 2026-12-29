@@ -1,9 +1,10 @@
 ---
 title: Responsive design
 summary: >-
-  Responsive design is shifting away from viewport breakpoints toward intrinsic,
-  component-aware CSS — fluid sizing, container queries, and platform primitives
-  that let layouts and typography adapt without media-query thresholds.
+  Modern responsive design is moving away from viewport breakpoints toward
+  intrinsic, component-aware CSS techniques like container queries, fluid
+  clamp() values, and scroll-driven styling that adapt to context rather than
+  screen size.
 sources:
   - 2026-04/2026-04-24t085352-building-a-ui-without-breakpoints
   - 2026-04/2026-04-24t085927-modern-fluid-typography-using-css-clamp
@@ -19,12 +20,12 @@ sources:
     2026-06/2026-06-30t213959-why-css-style-queries-are-a-bigger-deal-than-you-think
   - 2026-07/2026-07-16t052353-boundary-aware-styling-in-css
   - 2026-11/2026-11-26t125554-css-clamp-calculator-fluid-typography-type-scale
-compiled_at: '2026-07-09T23:28:32.511Z'
+compiled_at: '2026-12-29T01:44:17.570Z'
 compiled_with: claude-sonnet-4-6
 compile_cost:
   usage:
-    input_tokens: 3679
-    output_tokens: 658
+    input_tokens: 4005
+    output_tokens: 707
     cache_creation_input_tokens: 0
     cache_read_input_tokens: 0
   model: claude-sonnet-4-6
@@ -35,13 +36,12 @@ compile_cost:
     cache_read_per_million: 0.3
     cache_write_5m_per_million: 3.75
     priced_at: '2026-04-30'
-  cost_usd: 0.020907
-last_source_added: '2026-11-26T20:55:54.907Z'
+  cost_usd: 0.02262
 ---
-The classic responsive design model, built on viewport-width breakpoints and media queries, is under pressure from a more capable CSS platform. [Building a UI Without Breakpoints](/reading/2026-04/2026-04-24t085352-building-a-ui-without-breakpoints) argues the breakpoint model was always a workaround: modern CSS gives authors intrinsic layout tools, container queries, and container units so that components adapt to their own available space rather than the viewport's. Media queries survive in this picture, but their scope narrows to genuine device capabilities and user preferences, not layout thresholds.
+The classic responsive design model centered on viewport-width breakpoints is being quietly retired by practitioners working closer to the CSS platform. [Amit Sheen argues](/reading/2026-04/2026-04-24t085352-building-a-ui-without-breakpoints) that component-first UIs should use intrinsic layout techniques, container queries, and container units instead, reserving media queries for device capabilities and user preferences rather than layout pivots. The shift reflects a deeper change: layout decisions belong at the component boundary, not at the page level.
 
-Typography is a central case. [Modern Fluid Typography Using CSS Clamp](/reading/2026-04/2026-04-24t085927-modern-fluid-typography-using-css-clamp) details how `clamp()` produces font sizes that scale continuously between two viewport widths, replacing the stepped jumps of breakpoint-keyed type rules. The math maps minimum and maximum font sizes to viewport bounds, and the piece flags an accessibility concern: using `rem`-based clamp values preserves user font-size preferences in a way that `px`-based equivalents do not. [Utopia's type scale graph](/reading/2026-05/2026-05-05t183935-type-scale-graphs) makes this fluid scale legible by plotting every step across the viewport range, revealing whether the relationships within a modular scale hold at all sizes.
+Fluid sizing sits at the center of this approach. `clamp()` lets a value scale continuously between a minimum and maximum across any range of viewport or container widths, with no discrete jumps. [Adrian Bece details the math](/reading/2026-04/2026-04-24t085927-modern-fluid-typography-using-css-clamp) behind calculating the preferred value from two breakpoints and two font sizes, and flags an accessibility concern: using `vw` units directly can break browser zoom, so preferred values should be expressed in `rem` where possible. [Utopia's type scale graph](/reading/2026-05/2026-05-05t183935-type-scale-graphs) makes the relationships within a fluid modular scale visible across min and max viewports, helping designers reason about proportional consistency before writing any code. For implementers who want a shortcut, [a dedicated clamp calculator](/reading/2026-11/2026-11-26t125554-css-clamp-calculator-fluid-typography-type-scale) generates the values directly and checks WCAG 1.4.4 zoom compliance.
 
-The broader CSS platform expansion reinforces the trend. [The Great CSS Expansion](/reading/2026-04/2026-04-30t231909-the-great-css-expansion) documents how anchor positioning, scroll-driven animations, view transitions, and native popovers now replace JavaScript libraries that previously handled layout and interaction work. [CSS Style Queries](/reading/2026-06/2026-06-30t213959-why-css-style-queries-are-a-bigger-deal-than-you-think) extend this further: components can now react to parent CSS custom properties as stateful design tokens, removing the need for preprocessor logic to manage theming and state. Taken together, these features push responsive behavior into the component and property layers rather than the document-width layer.
+Beyond sizing, the CSS platform now offers primitives that previously required JavaScript. [Pavel Laptev catalogs](/reading/2026-04/2026-04-30t231909-the-great-css-expansion) native anchor positioning, scroll-driven animations, view transitions, and custom selects as replacements for libraries like Floating UI and GSAP. [CSS style queries](/reading/2026-06/2026-06-30t213959-why-css-style-queries-are-a-bigger-deal-than-you-think), now at Baseline support, let components react to parent CSS variables as stateful design tokens, removing the need for Sass or PostCSS in many patterns. [Boundary-aware styling via the `view()` function](/reading/2026-07/2026-07-16t052353-boundary-aware-styling-in-css) extends this further, letting elements style themselves based on proximity to container edges without any scroll involvement.
 
-Structurally, [Jim Nielsen's case for linked HTML pages](/reading/2026-05/2026-05-05t091632-building-websites-with-llms) touches responsive design obliquely: using CSS cross-document view transitions to stitch separate pages together avoids the JavaScript complexity that often complicates responsive progressive enhancement, keeping each page simple and self-contained.
+Together these techniques point toward a model where responsiveness is a property of components and their local context, not a set of global breakpoints applied from outside.
